@@ -161,6 +161,23 @@ void getItemTest(json config, cache::CacheManager<int, std::string, bench::TbbBe
     */
 }
 
+bool containsTestFalse(cache::CacheManager<int, std::string, bench::TbbBench> &cm, int missingKey) {
+    return cm.contains(missingKey);
+}
+
+bool containsTestTrue(cache::CacheManager<int, std::string, bench::TbbBench> &cm, int existingKey) {
+    return cm.contains(existingKey);
+}
+
+void addItemTest(cache::CacheManager<int, std::string, bench::TbbBench> &cm, int keyToAdd) {
+    std::string value = "Test value for key: " + std::to_string(keyToAdd);
+    cm.add(keyToAdd, value);
+}
+
+void removeItemTest(cache::CacheManager<int, std::string, bench::TbbBench> &cm, int keyToRemove) {
+    cm.remove(keyToRemove);
+}
+
 /**
 *
 * timeWrapper 
@@ -200,6 +217,10 @@ void timeWrapper(json config) {
     // Allocate the cache manager
     cache::CacheManager<int, std::string, bench::TbbBench> cm;
 
+    // "Change the code, so that timing for the initial data load is measured and output."
+    // start a clock
+    auto loadClockStart = std::chrono::system_clock::now();
+
     // sample test load of the cache
     for (auto key = 1; key <= testSize + 1; ++key) {
         std::string value = "Test value for key: " + std::to_string(key);
@@ -207,28 +228,89 @@ void timeWrapper(json config) {
         // logToFileAndConsole("Added key: " + std::to_string(key) + "; value: '" + value + "'");
     }
 
+    // save last key
+    auto lastKeyAdded = testSize + 1;
+
+    auto loadClockEnd = std::chrono::system_clock::now();
+    auto loadClockDurationInMs = std::chrono::duration<double, std::micro>(loadClockEnd - loadClockStart).count();
+    logToFileAndConsole("Loaded " + std::to_string(testSize) + " items into cache in " 
+                        + std::to_string(loadClockDurationInMs) + " microseconds.");
+
     // write out the head line for output file
     logToFileAndConsole("\niter#\t\tend time\telapsed time");
+
+    // saving vars for avg, min, max here
+    double totalElapsed = 0.0; // for avg
+    double min = 0.0;
+    double max = 0.0;
 
     // call the specific function to time
     for (int i = 1; i < testIterations + 1; i++) {
         // float average = 0.0;
         // float min = 0.0;
         // float max = 0.0;
-        float elapsed = 0.0;
+        // float elapsed = 0.0;
+        auto curIterStart = std::chrono::system_clock::now();
 
         // add more functions here
         getItemTest(config, cm);
 
+        int newKeyToAdd = (lastKeyAdded + i) * 10;
+
+        bool containsCheck;
+
+        containsCheck = containsTestFalse(cm, newKeyToAdd);
+        // if (containsCheck) {
+        //     logToFileAndConsole("Should not hit this error");
+        // }
+        
+        addItemTest(cm, newKeyToAdd);
+
+        containsCheck = containsTestTrue(cm, newKeyToAdd);
+        // if (!containsCheck) {
+        //     logToFileAndConsole("Should not hit this error");
+        // }
+
+        removeItemTest(cm, newKeyToAdd);
+
+        containsCheck = containsTestFalse(cm, newKeyToAdd);
+        // if (containsCheck) {
+        //     logToFileAndConsole("Should not hit this error");
+        // }
+
         // write out the current values for this iteration
         auto curIterEnd = std::chrono::system_clock::now();
-        std::chrono::duration<double> elapsed_seconds = curIterEnd - start;
-        std::string timeString = "00:00:00";
+        // std::chrono::duration<double> elapsed_seconds = curIterEnd - start;
+        auto curIterDurationInMs = std::chrono::duration<double, std::micro>(curIterEnd - curIterStart).count();
 
-        logToFileAndConsole(std::to_string(i) + "\t\t" + timeString + "\t" + std::to_string(elapsed));
+        // std::string timeString = "00:00:00";
+        // I get the impression you arent looking for ms resolution due to above
+        // so just outputting the time in the format of HH:MM:SS
+        std::time_t curIterEndTime = std::chrono::system_clock::to_time_t(curIterEnd);
+        std::tm* tm = std::localtime(&curIterEndTime);
+        char buf[9];
+        std::strftime(buf, sizeof(buf), "%H:%M:%S", tm);
+        std::string timeString(buf);
+
+        // logToFileAndConsole(std::to_string(i) + "\t\t" + timeString + "\t" + std::to_string(elapsed));
+        logToFileAndConsole(std::to_string(i) + "\t\t" + timeString + "\t" + std::to_string(curIterDurationInMs) + " ms");
+
+        totalElapsed += curIterDurationInMs;
+        if (curIterDurationInMs < min)
+            min = curIterDurationInMs;
+        if (curIterDurationInMs > max) 
+            max = curIterDurationInMs;
+
     }
 
     // output the aggregated statistics
+    logToFileAndConsole("\naggregated statistics:\n");
+    logToFileAndConsole("avg\t\tmin\t\tmax");
+    logToFileAndConsole(
+        std::to_string(totalElapsed / testIterations) + " ms\t" + 
+        std::to_string(min) + " ms\t" + 
+        std::to_string(max) + " ms"
+    );
 
     // set the end time
     auto finalEnd = std::chrono::system_clock::now();
@@ -244,6 +326,8 @@ void timeWrapper(json config) {
     std::cout << "\n\nCache Manager statistics:\n";
     auto benchmarkResults = cm.benchmark();
     bench::printBenchmark(benchmarkResults);
+
+    // TODO: Figure out when to implement clear() benchmarking
 
     return;
 }
