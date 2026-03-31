@@ -232,9 +232,9 @@ void timeWrapper(json config) {
     auto lastKeyAdded = testSize + 1;
 
     auto loadClockEnd = std::chrono::system_clock::now();
-    auto loadClockDurationInMs = std::chrono::duration<double, std::micro>(loadClockEnd - loadClockStart).count();
+    auto loadClockDurationInMs = std::chrono::duration<double, std::milli>(loadClockEnd - loadClockStart).count();
     logToFileAndConsole("Loaded " + std::to_string(testSize) + " items into cache in " 
-                        + std::to_string(loadClockDurationInMs) + " microseconds.");
+                        + std::to_string(loadClockDurationInMs) + " milliseconds.");
 
     // write out the head line for output file
     logToFileAndConsole("\niter#\t\tend time\telapsed time");
@@ -281,7 +281,7 @@ void timeWrapper(json config) {
         // write out the current values for this iteration
         auto curIterEnd = std::chrono::system_clock::now();
         // std::chrono::duration<double> elapsed_seconds = curIterEnd - start;
-        auto curIterDurationInMs = std::chrono::duration<double, std::micro>(curIterEnd - curIterStart).count();
+        auto curIterDurationInMs = std::chrono::duration<double, std::milli>(curIterEnd - curIterStart).count();
 
         // std::string timeString = "00:00:00";
         // I get the impression you arent looking for ms resolution due to above
