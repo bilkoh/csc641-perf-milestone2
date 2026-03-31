@@ -327,7 +327,12 @@ void timeWrapper(json config) {
     auto benchmarkResults = cm.benchmark();
     bench::printBenchmark(benchmarkResults);
 
-    // TODO: Figure out when to implement clear() benchmarking
+    // Time and output a single clear() call at the very end of the test run.
+    auto clearStart = std::chrono::system_clock::now();
+    cm.clear();
+    auto clearEnd = std::chrono::system_clock::now();
+    auto clearDurationInMs = std::chrono::duration<double, std::milli>(clearEnd - clearStart).count();
+    logToFileAndConsole("Cleared cache in " + std::to_string(clearDurationInMs) + " milliseconds.");
 
     return;
 }
