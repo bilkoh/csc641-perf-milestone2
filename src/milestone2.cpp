@@ -260,23 +260,23 @@ void timeWrapper(json config) {
         bool containsCheck;
 
         containsCheck = containsTestFalse(cm, newKeyToAdd);
-        // if (containsCheck) {
-        //     logToFileAndConsole("Should not hit this error");
-        // }
+        if (containsCheck) {
+            logToFileAndConsole("Should not hit this error");
+        }
         
         addItemTest(cm, newKeyToAdd);
 
         containsCheck = containsTestTrue(cm, newKeyToAdd);
-        // if (!containsCheck) {
-        //     logToFileAndConsole("Should not hit this error");
-        // }
+        if (!containsCheck) {
+            logToFileAndConsole("Should not hit this error");
+        }
 
         removeItemTest(cm, newKeyToAdd);
 
         containsCheck = containsTestFalse(cm, newKeyToAdd);
-        // if (containsCheck) {
-        //     logToFileAndConsole("Should not hit this error");
-        // }
+        if (containsCheck) {
+            logToFileAndConsole("Should not hit this error");
+        }
 
         // write out the current values for this iteration
         auto curIterEnd = std::chrono::system_clock::now();
