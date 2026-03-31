@@ -241,8 +241,8 @@ void timeWrapper(json config) {
 
     // saving vars for avg, min, max here
     double totalElapsed = 0.0; // for avg
-    double min = 0.0;
-    double max = 0.0;
+    double min = std::numeric_limits<double>::max();
+    double max = std::numeric_limits<double>::lowest();
 
     // call the specific function to time
     for (int i = 1; i < testIterations + 1; i++) {
